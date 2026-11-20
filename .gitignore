@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+tcpgame_debug_*.log
+tcp_game_timeline*.png
+tcp_game_log*.txt

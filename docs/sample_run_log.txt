@@ -1,0 +1,85 @@
+TCP Game log – written by the server program (Player A)
+
+#1  A → B   seq=0 ack=0 rwnd=100 len=10
+#2  B → A   seq=0 ack=10 rwnd=100 len=20
+#3  A → B   seq=10 ack=20 rwnd=100 len=10
+#4  B → A   seq=20 ack=10 rwnd=100 len=5
+#5  A → B   seq=20 ack=25 rwnd=100 len=10
+#6  B → A   seq=25 ack=10 rwnd=100 len=5
+#7  A → B   seq=30 ack=30 rwnd=100 len=10
+#8  B → A   seq=30 ack=10 rwnd=100 len=5
+#9  A → B   seq=10 ack=35 rwnd=100 len=10
+#10  B → A   seq=35 ack=20 rwnd=100 len=5
+#11  A → B   seq=20 ack=40 rwnd=100 len=10
+#12  B → A   seq=40 ack=30 rwnd=100 len=5
+#13  A → B   seq=30 ack=45 rwnd=100 len=10
+#14  B → A   seq=45 ack=40 rwnd=100 len=5
+#15  A → B   seq=40 ack=50 rwnd=100 len=70
+#16  B → A   seq=50 ack=110 rwnd=30 len=5
+#17  A → B   seq=110 ack=55 rwnd=100 len=30
+#18  B → A   seq=55 ack=140 rwnd=0 len=5
+#19  A → B   seq=140 ack=60 rwnd=100 len=10
+#20  B → A   ERROR
+Scenario 1: packet #19 from A was impossible (B advertised rwnd=0, so A may not send data until B reopens the window). B caught it with ERROR: B gains 1 point. Packet #19 is cancelled; B sends again from the last valid state. Score: A 0 : 1 B
+Time limit: A has no window to send into, so B had to send again but did not within 60 s. B loses 1 point. Score: A 0 : 0 B
+#21  B → A   seq=60 ack=140 rwnd=50 len=5
+#22  A → B   seq=140 ack=65 rwnd=100 len=10
+#23  B → A   seq=65 ack=150 rwnd=20 len=5
+#24  A → B   ERROR
+Scenario 1: packet #23 from B was impossible (rwnd=20: B's rwnd was 50 and it received 10 bytes since, so its next rwnd cannot be smaller than 40). A caught it with ERROR: A gains 1 point. Packet #23 is cancelled; B sends again from the last valid state. Score: A 1 : 0 B
+#25  B → A   seq=65 ack=150 rwnd=50 len=5
+#26  A → B   ERROR
+Wrong ERROR: A loses 1 point. The ERROR is void and the game continues. Score: A 0 : 0 B
+#27  A → B   seq=150 ack=70 rwnd=100 len=10
+#28  B → A   seq=80 ack=160 rwnd=100 len=5
+#29  A → B   seq=160 ack=85 rwnd=100 len=10
+#30  B → A   ERROR
+Scenario 2: packet #28 from B was impossible (seq=80: sequence numbers cannot jump; bytes 70-79 were never sent, the next seq must be 70). A missed it and B reported it: B gains 1 point. Packets #28–#29 are cancelled; B sends again from the last valid state. Score: A 0 : 1 B
+#31  B → A   seq=70 ack=160 rwnd=100 len=5
+#32  A → B   seq=160 ack=80 rwnd=100 len=10
+#33  B → A   seq=75 ack=170 rwnd=100 len=5
+#34  A → B   seq=170 ack=80 rwnd=100 len=10
+Scenario 3: packet #32 from A was impossible (ack=80: this acknowledges data that was never sent (B has only sent bytes below 75)). nobody noticed: A and B both lose 1 point. Packets #32–#34 are cancelled; A sends again from the last valid state. Score: A -1 : 0 B
+#35  A → B   seq=160 ack=75 rwnd=100 len=10
+#36  B → A   seq=75 ack=170 rwnd=100 len=5
+
+Final score: A -1 : 0 B
+
+Events exchanged (replayable):
+  0  A PKT 0 0 100 10
+  1  B PKT 0 10 100 20
+  2  A PKT 10 20 100 10
+  3  B PKT 20 10 100 5
+  4  A PKT 20 25 100 10
+  5  B PKT 25 10 100 5
+  6  A PKT 30 30 100 10
+  7  B PKT 30 10 100 5
+  8  A PKT 10 35 100 10
+  9  B PKT 35 20 100 5
+  10  A PKT 20 40 100 10
+  11  B PKT 40 30 100 5
+  12  A PKT 30 45 100 10
+  13  B PKT 45 40 100 5
+  14  A PKT 40 50 100 70
+  15  B PKT 50 110 30 5
+  16  A PKT 110 55 100 30
+  17  B PKT 55 140 0 5
+  18  A PKT 140 60 100 10
+  19  B ERROR
+  20  B TIMEOUT
+  21  B PKT 60 140 50 5
+  22  A PKT 140 65 100 10
+  23  B PKT 65 150 20 5
+  24  A ERROR
+  25  B PKT 65 150 50 5
+  26  A ERROR
+  27  A PKT 150 70 100 10
+  28  B PKT 80 160 100 5
+  29  A PKT 160 85 100 10
+  30  B ERROR
+  31  B PKT 70 160 100 5
+  32  A PKT 160 80 100 10
+  33  B PKT 75 170 100 5
+  34  A PKT 170 80 100 10
+  35  A PKT 160 75 100 10
+  36  B PKT 75 170 100 5
