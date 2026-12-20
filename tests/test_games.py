@@ -1,4 +1,4 @@
-"""The examples and the six graded cases of the project document, end to end."""
+"""Complete games and small examples, end to end."""
 import os
 import sys
 import unittest
@@ -30,7 +30,7 @@ def machine_moves(game, bot):
 
 
 class TwoPlayerGame(unittest.TestCase):
-    """Part 2 of the demo: every packet of both sides is dictated."""
+    """One two-player game in which every packet of both sides is given."""
 
     def test_all_six_cases_in_one_game(self):
         game = Game()
@@ -77,8 +77,8 @@ class TwoPlayerGame(unittest.TestCase):
         self.assertFalse(game.apply_event("A ERROR"))
 
 
-class AutoModeDemo(unittest.TestCase):
-    """Part 1 of the demo: human against the machine, switches off."""
+class AutoModeGame(unittest.TestCase):
+    """Human against the machine with all switches off."""
 
     def test_cases_1_to_5_against_the_machine(self):
         game = Game()
@@ -127,9 +127,9 @@ class AutoModeDemo(unittest.TestCase):
         self.assertEqual(game.score["A"], 0)
 
 
-class DocumentExamples(unittest.TestCase):
+class SmallExamples(unittest.TestCase):
     def test_rule_2_scenario_1_with_numbers(self):
-        # slide "Rule 2: scenario 1 with numbers"
+        # rwnd shrinks too much and the receiver catches it
         game = Game()
         for ev in ("A PKT 0 0 100 10", "B PKT 0 10 100 20",
                    "A PKT 10 20 50 10", "B ERROR", "A PKT 10 20 80 10"):
@@ -141,7 +141,7 @@ class DocumentExamples(unittest.TestCase):
         self.assertIsNone(game.pending)
 
     def test_pretending_a_loss_changes_no_score(self):
-        # slide "Pretending a loss is not ERROR"
+        # repeating the old ack is a valid move
         game = Game()
         for ev in ("A PKT 0 0 100 10", "B PKT 0 0 100 5"):
             self.assertTrue(game.apply_event(ev))

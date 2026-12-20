@@ -5,7 +5,7 @@ import math
 import textwrap
 
 XA, XB = 70, 430            # the two vertical time lines
-NOTE_X = XB + 30            # remarks on the right, as in the slides
+NOTE_X = XB + 30            # remarks on the right
 NOTE_CHARS = 50
 WIDTH = 850
 TOP = 64

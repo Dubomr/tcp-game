@@ -17,7 +17,7 @@ def play(conn, moves):
         conn.apply(side, pkt)
 
 
-# The example table of the project document (packets 1-10).
+# A classic duplicate-ACK and Go-Back-N exchange (packets 1-10).
 EXAMPLE = [
     ("A", 0, 0, 100, 10),
     ("B", 0, 10, 100, 20),
@@ -32,7 +32,7 @@ EXAMPLE = [
 ]
 
 
-class ExampleFromDocument(unittest.TestCase):
+class DupAckGoBackNExample(unittest.TestCase):
     def test_whole_example_is_valid(self):
         play(Connection(), EXAMPLE)
 
@@ -175,7 +175,7 @@ class ReceiveWindow(unittest.TestCase):
         self.assertIsNone(c.check("A", Packet(10, 20, 80, 10)))
         self.assertIsNone(c.check("A", Packet(10, 20, 100, 10)))
 
-    def test_document_example_20_then_10(self):
+    def test_rwnd_example_20_then_10(self):
         c = Connection()
         play(c, [
             ("A", 0, 0, 100, 40),

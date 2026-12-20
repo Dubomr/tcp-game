@@ -152,7 +152,7 @@ def self_play(bot_a, bot_b, steps):
 
 
 class MachinePlayer(unittest.TestCase):
-    def test_demo_setting_always_valid(self):
+    def test_all_switches_off_always_valid(self):
         for seed in range(5):
             g = self_play(Bot("A", False, False, False, seed),
                           Bot("B", False, False, False, seed + 100), 400)
@@ -176,7 +176,7 @@ class MachinePlayer(unittest.TestCase):
         self.assertIn("again", notes)
 
     def test_max_len_setting(self):
-        # demo setting: the smaller of max_len and the free window, nothing at 0
+        # all switches off: the smaller of max_len and the free window, nothing at 0
         game = Game()
         bot = Bot("B", False, False, False, max_len=30)
         steps = [("0 0 100 10", ["0 10 100 30"]),

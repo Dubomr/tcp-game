@@ -1,6 +1,6 @@
-"""The six demo cases of the project document as two complete games.
+"""Two complete games that cover every part of the protocol.
 
-TWO_PLAYER: one game in two-player mode (also the sample run of the report).
+TWO_PLAYER: one game in two-player mode (the sample game in docs/).
 AUTO: one game against the machine with all machine switches off; the human
 plays A.
 
@@ -16,7 +16,7 @@ TWO_PLAYER = [
     (1, "A", "0 0 100 10", "valid", 0, 0, "A sends bytes 0-9"),
     (1, "B", "0 10 100 20", "valid", 0, 0, "B acks 10, sends bytes 0-19"),
     (1, "A", "10 20 100 10", "valid", 0, 0, "A sends bytes 10-19"),
-    # case 2: three duplicate ACKs (example of the project document)
+    # case 2: three duplicate ACKs
     (2, "B", "20 10 100 5", "valid", 0, 0, "B pretends packet 3 was lost: dup 1"),
     (2, "A", "20 25 100 10", "valid", 0, 0, "A continues with new data"),
     (2, "B", "25 10 100 5", "valid", 0, 0, "dup 2"),

@@ -12,7 +12,7 @@ from typing import Optional
 
 from .tcp_rules import SIDES, Connection, Packet, other
 
-DEFAULT_LIMIT = 60          # seconds to respond (Rule 3)
+DEFAULT_LIMIT = 60          # seconds to respond
 MIN_LIMIT, MAX_LIMIT = 5, 3600
 
 

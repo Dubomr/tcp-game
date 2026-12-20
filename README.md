@@ -178,7 +178,7 @@ The machine builds its packets from the connection state and uses the same
 validity check to find impossible packets, so it always catches them. In
 normal play it sometimes sends an impossible packet on purpose and sometimes
 pretends that a packet was lost. Both behaviors can be switched off in the
-window (*Demo setting (all off)*); then the machine always sends valid
+window (*All off*); then the machine always sends valid
 packets with rwnd 100. Their length is the *Max packet length* setting
 (default 10, or `--max-len`), or less if the free window is smaller; when the
 window is 0 the machine sends nothing. The setting can also be changed during
@@ -186,8 +186,8 @@ the game.
 
 ## Timeline Graph
 
-Every packet is drawn as an arrow between A and B, like the segment diagrams
-in the lecture slides. Impossible packets are red, cancelled packets are grey
+Every packet is drawn as an arrow between A and B, like the classic TCP
+segment exchange diagrams. Impossible packets are red, cancelled packets are grey
 and dashed. The example below shows three duplicate ACKs and Go-Back-N:
 
 ![Timeline graph](docs/timeline_cases_1-3.png)
@@ -253,8 +253,8 @@ docs/                screenshot, timeline graphs and log of a sample game
 python -m unittest discover -s tests
 ```
 
-The tests cover the validity rules, the scoring scenarios, the example of the
-project document and the six demo cases.
+The tests cover the validity rules, the scoring scenarios, a classic
+duplicate-ACK and Go-Back-N example, and complete sample games.
 
 ## License
 

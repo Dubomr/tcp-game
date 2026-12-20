@@ -109,7 +109,7 @@ class App(tk.Tk):
             c = ttk.Checkbutton(box, text=label, variable=self.switch[key])
             c.pack(anchor="w")
             self.setup_checks.append(c)
-        b = ttk.Button(box, text="Demo setting (all off)",
+        b = ttk.Button(box, text="All off",
                        command=self._all_off)
         b.pack(anchor="w", pady=(6, 0))
         self.setup_checks.append(b)
@@ -350,7 +350,7 @@ class App(tk.Tk):
                 ttk.Checkbutton(mc, text=label, variable=self.switch[key],
                                 command=self._switches_changed).pack(
                     anchor="w")
-            ttk.Button(mc, text="Demo setting (all off)",
+            ttk.Button(mc, text="All off",
                        command=self._all_off).pack(anchor="w", pady=(4, 0))
             ml = ttk.Frame(mc)
             ml.pack(anchor="w", pady=(6, 0))
