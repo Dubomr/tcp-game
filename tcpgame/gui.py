@@ -10,7 +10,7 @@ import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
 from . import net, timeline
-from .bot import Bot
+from .bot import FIXED_LENGTH, MAX_LEN_LIMIT, Bot
 from .game import DEFAULT_LIMIT, MAX_LIMIT, MIN_LIMIT
 from .machine import run_machine, start_local_machine
 from .peer import Peer
@@ -113,6 +113,14 @@ class App(tk.Tk):
                        command=self._all_off)
         b.pack(anchor="w", pady=(6, 0))
         self.setup_checks.append(b)
+        ml = ttk.Frame(box)
+        ml.pack(anchor="w", pady=(8, 0))
+        ttk.Label(ml, text="Max packet length").pack(side="left")
+        self.max_len = tk.StringVar(value=str(o.max_len))
+        s = ttk.Spinbox(ml, textvariable=self.max_len, width=6, from_=1,
+                        to=MAX_LEN_LIMIT)
+        s.pack(side="left", padx=(8, 0))
+        self.setup_checks.append(s)
         row += 1
 
         self.start_btn = ttk.Button(f, text="Start", command=self._start)
@@ -164,9 +172,15 @@ class App(tk.Tk):
             return
 
         if self.mode.get() == "auto":
+            max_len = self._read_max_len(self.max_len.get())
+            if max_len is None:
+                self.setup_status.configure(
+                    text=f"Max packet length must be a whole number "
+                         f"(1–{MAX_LEN_LIMIT}).", foreground=RED)
+                return
             self.bot = Bot(other(self.side), self.switch["traps"].get(),
                            self.switch["loss"].get(),
-                           self.switch["vary"].get())
+                           self.switch["vary"].get(), max_len=max_len)
             conn, self.machine_stop = start_local_machine(self.side, self.bot,
                                                           limit)
             self._begin(conn, limit)
@@ -338,6 +352,16 @@ class App(tk.Tk):
                     anchor="w")
             ttk.Button(mc, text="Demo setting (all off)",
                        command=self._all_off).pack(anchor="w", pady=(4, 0))
+            ml = ttk.Frame(mc)
+            ml.pack(anchor="w", pady=(6, 0))
+            ttk.Label(ml, text="Max packet length").pack(side="left")
+            self.max_len_box = ttk.Spinbox(ml, width=6, from_=1,
+                                           to=MAX_LEN_LIMIT)
+            self.max_len_box.set(self.bot.max_len)
+            self.max_len_box.pack(side="left", padx=6)
+            self.max_len_box.bind("<Return>", lambda e: self._set_max_len())
+            ttk.Button(ml, text="Set", width=6,
+                       command=self._set_max_len).pack(side="left")
 
         lim = ttk.LabelFrame(right, text="Response time limit", padding=8)
         lim.grid(row=4, column=0, sticky="ew", pady=(8, 0))
@@ -409,6 +433,23 @@ class App(tk.Tk):
         if not self.peer.set_limit(seconds):
             self._flash(f"The limit must be {MIN_LIMIT}–{MAX_LIMIT} "
                         f"seconds.")
+
+    @staticmethod
+    def _read_max_len(text: str):
+        try:
+            value = int(str(text).strip())
+        except ValueError:
+            return None
+        return value if 1 <= value <= MAX_LEN_LIMIT else None
+
+    def _set_max_len(self) -> None:
+        value = self._read_max_len(self.max_len_box.get())
+        if value is None:
+            self._flash(f"Max packet length must be 1–{MAX_LEN_LIMIT}.")
+            return
+        self.bot.max_len = value
+        self._flash(f"The machine now sends at most {value} bytes per "
+                    f"packet.")
 
     def _switches_changed(self) -> None:
         if self.bot is not None:
@@ -553,11 +594,16 @@ def parse_args(role: str, argv=None):
     ap.add_argument("--no-loss", action="store_true",
                     help="machine never pretends a packet was lost")
     ap.add_argument("--no-vary", action="store_true",
-                    help="machine uses length 10 and rwnd 100 only")
+                    help="machine uses length --max-len and rwnd 100 only")
+    ap.add_argument("--max-len", type=int, default=FIXED_LENGTH,
+                    help="largest packet the machine sends "
+                         f"(1-{MAX_LEN_LIMIT}, default {FIXED_LENGTH})")
     ap.add_argument("--debug", action="store_true",
                     help="write the validity verdict of every packet to "
                          "tcpgame_debug_<side>.log")
     opts = ap.parse_args(argv)
+    if not 1 <= opts.max_len <= MAX_LEN_LIMIT:
+        ap.error(f"--max-len must be between 1 and {MAX_LEN_LIMIT}")
     if role == "server":
         opts.host = ""
     return opts
@@ -567,7 +613,8 @@ def main(role: str, argv=None) -> None:
     opts = parse_args(role, argv)
     if opts.machine:
         side = "A" if role == "server" else "B"
-        bot = Bot(side, not opts.no_traps, not opts.no_loss, not opts.no_vary)
+        bot = Bot(side, not opts.no_traps, not opts.no_loss, not opts.no_vary,
+                  max_len=opts.max_len)
         if role == "server":
             print(f"Machine player A: waiting for the client on port "
                   f"{opts.port} ...")
@@ -576,7 +623,8 @@ def main(role: str, argv=None) -> None:
             print(f"Machine player B: connecting to {opts.host}:{opts.port} "
                   f"...")
             conn = net.connect(opts.host, opts.port)
-        print("Connected. Press Ctrl+C to stop.")
+        print(f"Connected (max packet length {opts.max_len}). "
+              f"Press Ctrl+C to stop.")
 
         def echo(text: str) -> None:    # some consoles cannot print these
             print(text.replace("→", "->").replace("–", "-")

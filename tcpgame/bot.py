@@ -4,7 +4,9 @@ Switches:
     traps  sometimes sends an impossible packet on purpose
     loss   sometimes pretends that a packet was lost
     vary   random packet length and rwnd
-With all three off it always sends valid packets with len 10 and rwnd 100.
+max_len is the largest packet the machine sends (default 10). With all three
+switches off it always sends valid packets with rwnd 100 and length max_len,
+or less if the free window is smaller, and nothing when the window is 0.
 """
 from __future__ import annotations
 
@@ -15,14 +17,17 @@ from .tcp_rules import MAX_RWND, Packet, other
 
 P_TRAP = 0.2        # chance to send an impossible packet on a turn
 P_LOSS = 0.2        # chance to pretend an in-order packet was lost
-FIXED_LENGTH = 10
+FIXED_LENGTH = 10   # default for max_len
+MAX_LEN_LIMIT = MAX_RWND
 LENGTHS = (5, 10, 15, 20)
 
 
 class Bot:
     def __init__(self, side: str, traps: bool = True, loss: bool = True,
-                 vary: bool = True, seed=None) -> None:
+                 vary: bool = True, seed=None,
+                 max_len: int = FIXED_LENGTH) -> None:
         self.side = side
+        self.max_len = max_len
         self.traps = traps
         self.loss = loss
         self.vary = vary
@@ -101,10 +106,11 @@ class Bot:
             if seq < me.snd_max:    # going back: keep the old packet sizes
                 length = min(b for b in me.bounds if b > seq) - seq
             elif self.vary:
-                length = rng.choice(LENGTHS)
+                length = rng.choice([n for n in LENGTHS if n <= self.max_len]
+                                    or [self.max_len])
             else:
-                length = FIXED_LENGTH
-            length = min(length, room)
+                length = self.max_len
+            length = min(length, self.max_len, room)
         return Packet(seq, ack, rwnd, length)
 
     # traps

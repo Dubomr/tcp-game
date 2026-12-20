@@ -28,6 +28,8 @@ class Sources(unittest.TestCase):
                                                               6000, 30))
         self.assertTrue(opts.auto and opts.no_loss and not opts.no_traps)
         self.assertEqual(parse_args("server", []).port, 5000)
+        self.assertEqual(parse_args("server", []).max_len, 10)
+        self.assertEqual(parse_args("client", ["--max-len", "30"]).max_len, 30)
 
 
 if __name__ == "__main__":

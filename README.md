@@ -30,6 +30,8 @@ the retransmission timeout are not part of the game.
 - Client-server architecture: `server.py` (Player A) listens, `client.py`
   (Player B) connects. Both can run on the same computer.
 - **Two-player mode** (human vs. human) and **auto mode** (human vs. machine).
+- Auto mode settings: the machine's impossible packets, pretended losses and
+  random lengths can be switched off, and its maximum packet length can be set.
 - Background validity check of every packet. The result is shown only when
   the scenario is finished.
 - ERROR handling, cancelling of impossible packets and a score that is always
@@ -101,7 +103,8 @@ or press *Send ERROR*.
 | `--auto` | Select auto mode on the start screen |
 | `--no-traps` | The machine never sends impossible packets |
 | `--no-loss` | The machine never pretends that a packet was lost |
-| `--no-vary` | The machine always uses length 10 and rwnd 100 |
+| `--no-vary` | The machine always uses rwnd 100 and its maximum packet length |
+| `--max-len` | Largest packet the machine sends, 1-100 (default `10`) |
 | `--machine` | Run the program as the machine player, without a window |
 | `--debug` | Write the validity result of every packet to `tcpgame_debug_A.log` / `tcpgame_debug_B.log` |
 
@@ -176,7 +179,10 @@ validity check to find impossible packets, so it always catches them. In
 normal play it sometimes sends an impossible packet on purpose and sometimes
 pretends that a packet was lost. Both behaviors can be switched off in the
 window (*Demo setting (all off)*); then the machine always sends valid
-packets with length 10 and rwnd 100.
+packets with rwnd 100. Their length is the *Max packet length* setting
+(default 10, or `--max-len`), or less if the free window is smaller; when the
+window is 0 the machine sends nothing. The setting can also be changed during
+the game.
 
 ## Timeline Graph
 

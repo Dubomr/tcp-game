@@ -175,6 +175,34 @@ class MachinePlayer(unittest.TestCase):
         self.assertIn("3rd duplicate", notes)
         self.assertIn("again", notes)
 
+    def test_max_len_setting(self):
+        # demo setting: the smaller of max_len and the free window, nothing at 0
+        game = Game()
+        bot = Bot("B", False, False, False, max_len=30)
+        steps = [("0 0 100 10", ["0 10 100 30"]),
+                 ("10 30 70 10", ["30 20 100 30"]),
+                 ("20 60 40 10", ["60 30 100 30"]),
+                 ("30 90 15 10", ["90 40 100 15"]),
+                 ("40 105 0 10", []),
+                 ("50 105 100 10", ["105 60 100 30"])]
+        for human, expected in steps:
+            self.assertTrue(game.apply_event(f"A PKT {human}"), human)
+            got = []
+            while (move := bot.decide(game)) is not None:
+                self.assertIsInstance(move, Packet)
+                game.apply_event(f"B PKT {move.fields()}")
+                got.append(move.fields())
+            self.assertEqual(got, expected, human)
+        self.assertEqual(game.score, {"A": 0, "B": 0})
+
+    def test_max_len_is_never_exceeded(self):
+        for seed in range(10):
+            g = self_play(Bot("A", False, True, True, seed, max_len=7),
+                          Bot("B", False, True, True, seed + 100, max_len=7),
+                          300)
+            self.assertTrue(all(r.pkt.length <= 7 for r in g.records))
+            self.assertEqual(g.score, {"A": 0, "B": 0})
+
     def test_every_trap_is_caught(self):
         for seed in range(30):
             g = self_play(Bot("A", True, True, True, seed),
