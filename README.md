@@ -10,6 +10,8 @@ The game uses sequence and acknowledgment numbers, flow control (rwnd),
 Go-Back-N and duplicate ACKs. Congestion control, connection management and
 the retransmission timeout are not part of the game.
 
+**▶ Play it in your browser:** a JavaScript version with the same rules runs on my portfolio. Play either side against the machine: [dubomr.github.io/#tcpgame](https://dubomr.github.io/#tcpgame)
+
 ![Game window](docs/window.png)
 
 ## Contents
